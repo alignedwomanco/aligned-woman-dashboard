@@ -64,7 +64,11 @@ Deno.serve(async (req: Request) => {
   }
 
   // The Stripe secret key lives in app secrets, never in code.
-  const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
+  // "stripe" is the key the payment webhook uses and the one that is live and
+  // valid. STRIPE_SECRET_KEY is kept only as a fallback, because the stored
+  // value is rejected by Stripe ("Invalid API Key"), which made every
+  // confirmation page report that it could not verify a payment.
+  const stripeKey = Deno.env.get("stripe") || Deno.env.get("STRIPE_SECRET_KEY");
   if (!stripeKey) {
     return json({ success: false, reason: "stripe_key_missing" }, 500);
   }
