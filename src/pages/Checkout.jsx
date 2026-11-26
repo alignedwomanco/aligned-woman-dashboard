@@ -538,10 +538,18 @@ export default function Checkout() {
 
   const firstInvalidRef = useRef(null);
 
-  // Check for success return from Stripe
+  // Check for success return from Stripe. A real session id is handed to the
+  // confirmation page, which is the only place that verifies the payment with
+  // Stripe and unlocks the course. Without one there is nothing to verify, so
+  // the plain confirmation screen is shown.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("success") === "true" || params.get("session_id")) {
+    const sessionId = params.get("session_id");
+    if (sessionId && sessionId !== "{CHECKOUT_SESSION_ID}") {
+      window.location.replace("/CheckoutComplete?session_id=" + encodeURIComponent(sessionId));
+      return;
+    }
+    if (params.get("success") === "true") {
       setStage("success");
     }
   }, []);
@@ -888,7 +896,7 @@ export default function Checkout() {
             <div style={{ marginTop: 32 }}>
               <CustomCheckbox checked={agreed} onChange={() => setAgreed(!agreed)} required>
                 I agree to the{" "}
-                <a href="/terms" target="_blank" rel="noopener noreferrer" style={{ color: "#4A0E2E", textDecoration: "underline", textUnderlineOffset: 4 }}>
+                <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer" style={{ color: "#4A0E2E", textDecoration: "underline", textUnderlineOffset: 4 }}>
                   Terms and Conditions
                 </a>{" "}
                 of The Aligned Woman Co <span style={{ color: "#C4847A" }}>*</span>

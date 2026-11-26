@@ -19,6 +19,9 @@ function useGeoPrice() {
 }
 import { Loader2, Shield, Star, Gift, Heart, Users } from "lucide-react";
 
+// The same live Stripe payment link every other checkout entry uses.
+const STRIPE_PAYMENT_LINK = "https://buy.stripe.com/6oU7sN7Vkg8p1Cp5p7eME06";
+
 const PURCHASE_TYPES = [
   { key: "SELF", label: "For Myself", icon: Star, desc: "Your personal transformation journey" },
   { key: "FRIEND", label: "For a Friend", icon: Heart, desc: "Gift the gift of alignment" },
@@ -57,7 +60,10 @@ export default function PricingSection({ affiliateCode }) {
       const payfastUrl = buildPayFastUrl(pricing, plan, form, purchaseType, affiliateCode);
       window.location.href = payfastUrl;
     } else {
-      alert("Stripe checkout integration — connect your Stripe keys to activate.");
+      const url = new URL(STRIPE_PAYMENT_LINK);
+      if (affiliateCode) url.searchParams.set("client_reference_id", affiliateCode);
+      if (form.email) url.searchParams.set("prefilled_email", form.email);
+      window.location.href = url.toString();
     }
   };
 
